@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pizzeria Senza Pensieri — Ordina online</title>
+<meta name="description" content="Ordina la tua pizza preferita da Pizzeria Senza Pensieri: scegli tra pizze tradizionali, bianche e speciali, personalizza gli ingredienti e invia l'ordine direttamente su WhatsApp. Ritiro o consegna a Verona.">
+<meta property="og:title" content="Pizzeria Senza Pensieri — Ordina online">
+<meta property="og:description" content="Scegli la tua pizza, personalizza gli ingredienti e invia l'ordine su WhatsApp. Ritiro o consegna a Verona.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Pizzeria Senza Pensieri — Ordina online">
+<meta name="twitter:description" content="Ordina la tua pizza da Pizzeria Senza Pensieri: ritiro o consegna a Verona, direttamente su WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --char: #161616;
+    --char-2: #242424;
+    --cream: #EDEDED;
+    --paper: #FFFFFF;
+    --tomato: #3A3A3A;
+    --tomato-dark: #1F1F1F;
+    --basil: #4D4D4D;
+    --gold: #9E9E9E;
+    --line: rgba(0,0,0,0.12);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--char);
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(255,255,255,0.05), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(255,255,255,0.04), transparent 45%);
+    color: var(--cream);
+    font-family: 'Work Sans', sans-serif;
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+  a{color:inherit;}
+
+  /* ---------- HEADER ---------- */
+  header{
+    padding: 28px 20px 22px;
+    text-align:center;
+    position:relative;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+  .stamp{
+    width: 84px; height:84px;
+    margin: 0 auto 10px;
+    border-radius:50%;
+    background: var(--cream);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 0 0 3px var(--char), 0 0 0 5px rgba(255,255,255,0.35);
+    transform: rotate(-6deg);
+  }
+  .stamp svg{width:52px;height:52px;fill:var(--char);}
+  h1{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size: clamp(2rem, 7vw, 2.8rem);
+    margin: 4px 0 2px;
+    letter-spacing: 0.5px;
+    color: var(--paper);
+  }
+  h1 span{color: var(--tomato); }
+  .tagline{
+    font-family:'Space Mono', monospace;
+    font-size:0.78rem;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color: var(--gold);
+    opacity:0.9;
+  }
+  .contact-row{
+    margin-top:14px;
+    font-family:'Space Mono', monospace;
+    font-size:0.78rem;
+    color: rgba(255,255,255,0.65);
+    display:flex; gap:16px; justify-content:center; flex-wrap:wrap;
+  }
+
+  /* ---------- LAYOUT ---------- */
+  .wrap{
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 26px 16px 0;
+    display:grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  @media(min-width:900px){
+    .wrap{grid-template-columns: 1fr 340px; align-items:start;}
+  }
+
+  /* ---------- TABS ---------- */
+  .tabs{
+    display:flex;
+    gap:8px;
+    margin-bottom:22px;
+    overflow-x:auto;
+    padding-bottom:4px;
+  }
+  .tab{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:0.95rem;
+    padding:9px 18px;
+    border-radius:999px;
+    background: transparent;
+    border:1.5px solid rgba(255,255,255,0.25);
+    color: rgba(255,255,255,0.7);
+    cursor:pointer;
+    white-space:nowrap;
+    transition: all 0.18s ease;
+  }
+  .tab.active{
+    background: var(--tomato);
+    border-color: var(--tomato);
+    color: var(--paper);
+  }
+  .tab:hover:not(.active){border-color: var(--gold); color: var(--gold);}
+
+  /* ---------- MENU SECTION ---------- */
+  .category{display:none;}
+  .category.active{display:block; animation: fade .25s ease;}
+  @keyframes fade{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;}}
+
+  .cat-title{
+    font-family:'Baloo 2', sans-serif;
+    font-size:1.5rem;
+    font-weight:700;
+    color: var(--gold);
+    margin: 0 0 4px;
+  }
+  .cat-sub{
+    font-family:'Space Mono', monospace;
+    font-size:0.72rem;
+    color: rgba(255,255,255,0.45);
+    margin-bottom:16px;
+    letter-spacing:1px;
+  }
+
+  .item{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:14px;
+    padding: 14px 4px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .item-info{flex:1;}
+  .item-name{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:600;
+    font-size:1.05rem;
+    color: var(--paper);
+    text-transform:uppercase;
+    letter-spacing:0.3px;
+  }
+  .item-desc{
+    font-size:0.85rem;
+    color: rgba(255,255,255,0.55);
+    margin-top:3px;
+    line-height:1.4;
+  }
+  .item-right{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex-shrink:0;
+  }
+  .item-price{
+    font-family:'Space Mono', monospace;
+    font-weight:700;
+    font-size:0.95rem;
+    color: var(--gold);
+    min-width:52px;
+    text-align:right;
+    white-space:nowrap;
+  }
+  .add-btn{
+    width:34px;height:34px;
+    border-radius:50%;
+    border:none;
+    background: var(--basil);
+    color: var(--paper);
+    font-size:1.2rem;
+    line-height:1;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition: transform 0.12s ease, background 0.12s ease;
+    flex-shrink:0;
+  }
+  .add-btn:hover{background: var(--tomato); transform: scale(1.08);}
+  .add-btn:active{transform: scale(0.92);}
+  .price-note{
+    font-size:0.68rem;
+    color: rgba(255,255,255,0.35);
+    font-style:italic;
+    margin-top:2px;
+  }
+
+  /* ---------- RECEIPT / CART ---------- */
+  .receipt-wrap{
+    position: sticky;
+    top: 16px;
+  }
+  .receipt{
+    background: var(--paper);
+    color: var(--char);
+    font-family:'Space Mono', monospace;
+    padding: 22px 20px 10px;
+    position:relative;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+  }
+  .receipt::after{
+    content:"";
+    display:block;
+    position:absolute;
+    left:0; right:0; bottom:-9px;
+    height:18px;
+    background:
+      linear-gradient(-45deg, var(--paper) 8px, transparent 0) 0 0,
+      linear-gradient(45deg, var(--paper) 8px, transparent 0) 0 0;
+    background-size: 16px 16px;
+    background-repeat: repeat-x;
+  }
+  .receipt-head{
+    text-align:center;
+    border-bottom: 1px dashed rgba(0,0,0,0.35);
+    padding-bottom:10px;
+    margin-bottom:10px;
+  }
+  .receipt-head .rh-title{
+    font-weight:700;
+    font-size:1rem;
+    letter-spacing:2px;
+  }
+  .receipt-head .rh-sub{
+    font-size:0.68rem;
+    opacity:0.6;
+    margin-top:3px;
+  }
+  #cart-lines{
+    min-height: 40px;
+    font-size:0.82rem;
+  }
+  .empty-cart{
+    text-align:center;
+    padding: 18px 0;
+    opacity:0.45;
+    font-size:0.8rem;
+  }
+  .cart-line{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    padding: 6px 0;
+    border-bottom: 1px dotted rgba(0,0,0,0.18);
+  }
+  .cl-name{flex:1; line-height:1.3;}
+  .cl-qty{
+    display:flex; align-items:center; gap:6px;
+  }
+  .cl-qty button{
+    width:20px;height:20px;
+    border:1px solid rgba(0,0,0,0.3);
+    background:transparent;
+    cursor:pointer;
+    font-family:'Space Mono', monospace;
+    line-height:1;
+    border-radius:4px;
+  }
+  .cl-price{width:auto; min-width:58px; text-align:right; font-weight:700; white-space:nowrap; flex-shrink:0;}
+  .receipt-total{
+    border-top: 1px dashed rgba(0,0,0,0.35);
+    margin-top:10px;
+    padding-top:10px;
+    display:flex;
+    justify-content:space-between;
+    font-weight:700;
+    font-size:1.05rem;
+    gap:8px;
+  }
+  .receipt-total span:last-child{white-space:nowrap;}
+  .receipt-foot{
+    text-align:center;
+    font-size:0.65rem;
+    opacity:0.5;
+    margin-top:8px;
+    letter-spacing:1px;
+  }
+
+  .order-form{
+    margin-top:18px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .order-form input, .order-form select, .order-form textarea{
+    font-family:'Work Sans', sans-serif;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.06);
+    color: var(--paper);
+    font-size:0.9rem;
+  }
+  .order-form input::placeholder, .order-form textarea::placeholder{color: rgba(255,255,255,0.35);}
+  .order-form label{
+    font-size:0.72rem;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom:-4px;
+  }
+  .radio-row{display:flex; gap:10px;}
+  .radio-opt{
+    flex:1;
+    text-align:center;
+    padding:9px 6px;
+    border-radius:8px;
+    border:1.5px solid rgba(255,255,255,0.2);
+    font-size:0.82rem;
+    cursor:pointer;
+    user-select:none;
+  }
+  .radio-opt.sel{
+    background: var(--tomato);
+    border-color: var(--tomato);
+    color: var(--paper);
+    font-weight:600;
+  }
+  .send-btn{
+    margin-top:6px;
+    padding: 14px;
+    border:none;
+    border-radius:10px;
+    background: var(--basil);
+    color: var(--paper);
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:1.05rem;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    transition: transform 0.12s ease, background 0.12s ease;
+  }
+  .send-btn:hover{background:#666666;}
+  .send-btn:active{transform: scale(0.98);}
+  .send-btn:disabled{opacity:0.4; cursor:not-allowed;}
+  .call-note{
+    font-size:0.7rem;
+    text-align:center;
+    color: rgba(255,255,255,0.4);
+    margin-top:8px;
+  }
+  .privacy-note{
+    font-size:0.7rem;
+    line-height:1.5;
+    color: rgba(255,255,255,0.45);
+    padding-top:4px;
+  }
+  .privacy-note a{
+    color: rgba(255,255,255,0.75);
+    text-decoration:underline;
+  }
+  .consent-row{
+    display:flex;
+    align-items:flex-start;
+    gap:9px;
+    padding: 2px 0;
+  }
+  .consent-row input[type="checkbox"]{
+    margin-top:2px;
+    width:16px; height:16px;
+    accent-color: var(--basil);
+    flex-shrink:0;
+  }
+  .consent-row label{
+    font-size:0.76rem;
+    line-height:1.4;
+    color: rgba(255,255,255,0.65);
+    text-transform:none;
+    letter-spacing:0;
+    margin-bottom:0;
+    cursor:pointer;
+  }
+  .pos-toggle{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding: 11px 14px;
+    border-radius:9px;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.04);
+    cursor:pointer;
+    font-size:0.85rem;
+    color: rgba(255,255,255,0.75);
+    user-select:none;
+    transition: all 0.15s ease;
+  }
+  .pos-toggle .pos-icon{font-size:1.1rem; flex-shrink:0;}
+  .pos-toggle.sel{
+    background: rgba(255,255,255,0.16);
+    border-color: var(--gold);
+    color: var(--paper);
+    font-weight:600;
+  }
+
+  footer{
+    text-align:center;
+    margin-top:40px;
+    font-family:'Space Mono', monospace;
+    font-size:0.7rem;
+    color: rgba(255,255,255,0.3);
+  }
+
+  /* ---------- MODAL (personalizza pizza) ---------- */
+  .modal-overlay{
+    position:fixed; inset:0;
+    background: rgba(0,0,0,0.72);
+    display:none;
+    align-items:flex-end;
+    justify-content:center;
+    z-index:50;
+    padding: 0;
+  }
+  .modal-overlay.open{display:flex;}
+  @media(min-width:640px){
+    .modal-overlay{align-items:center;}
+  }
+  .modal{
+    background: var(--char-2);
+    width:100%;
+    max-width: 520px;
+    max-height: 88vh;
+    overflow-y:auto;
+    border-radius: 18px 18px 0 0;
+    padding: 22px 20px 24px;
+    animation: slideup 0.22s ease;
+  }
+  @media(min-width:640px){
+    .modal{border-radius:18px;}
+  }
+  @keyframes slideup{from{transform:translateY(24px); opacity:0;} to{transform:none; opacity:1;}}
+  .modal-head{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    border-bottom:1px solid rgba(255,255,255,0.12);
+    padding-bottom:12px; margin-bottom:14px;
+  }
+  .modal-title{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700; font-size:1.3rem;
+    color: var(--paper); text-transform:uppercase;
+  }
+  .modal-base{
+    font-size:0.82rem; color: rgba(255,255,255,0.5); margin-top:4px;
+  }
+  .modal-close{
+    background:none; border:none; color: var(--cream);
+    font-size:1.4rem; cursor:pointer; line-height:1; opacity:0.6;
+  }
+  .modal-close:hover{opacity:1;}
+  .extras-label{
+    font-family:'Space Mono', monospace;
+    font-size:0.72rem; letter-spacing:1.5px;
+    text-transform:uppercase; color: var(--gold);
+    margin-bottom:10px;
+  }
+  .extras-grid{
+    display:grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap:8px;
+    margin-bottom:18px;
+  }
+  .extra-chip{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:6px;
+    padding: 9px 10px;
+    border-radius:9px;
+    border: 1.5px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.04);
+    cursor:pointer;
+    font-size:0.8rem;
+    color: rgba(255,255,255,0.85);
+    user-select:none;
+    transition: all 0.12s ease;
+  }
+  .extra-chip .ec-price{
+    font-family:'Space Mono', monospace;
+    font-size:0.7rem;
+    opacity:0.6;
+    flex-shrink:0;
+  }
+  .extra-chip.sel{
+    background: rgba(255,255,255,0.14);
+    border-color: var(--basil);
+    color: var(--paper);
+  }
+  .extra-chip.sel .ec-price{opacity:0.9;}
+  .modal-qty{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 10px 0;
+    border-top: 1px dashed rgba(255,255,255,0.15);
+    margin-bottom:14px;
+  }
+  .modal-qty-ctrl{display:flex; align-items:center; gap:12px;}
+  .modal-qty-ctrl button{
+    width:32px; height:32px; border-radius:50%;
+    border:1.5px solid rgba(255,255,255,0.3);
+    background:transparent; color:var(--paper);
+    font-size:1.1rem; cursor:pointer;
+  }
+  .modal-qty-num{font-family:'Space Mono', monospace; font-size:1.05rem; min-width:18px; text-align:center;}
+  .modal-add-btn{
+    width:100%;
+    padding:14px;
+    border:none; border-radius:10px;
+    background: var(--tomato);
+    color: var(--paper);
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700; font-size:1.05rem;
+    cursor:pointer;
+    display:flex; justify-content:space-between; align-items:center;
+    padding-left:18px; padding-right:18px;
+  }
+  .modal-add-btn:hover{background: var(--tomato-dark);}
+  .cl-extras{
+    font-size:0.7rem;
+    opacity:0.55;
+    line-height:1.3;
+    margin-top:2px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="stamp">
+    <svg viewBox="0 0 24 24"><path d="M12 2c-.9 0-1.6.8-1.6 1.8v3.6c0 .4-.3.6-.6.6s-.6-.3-.6-.6V4.4C9.2 3.4 8.5 2.6 7.6 2.6S6 3.4 6 4.4v5.4c-.7-.5-1.3-.7-1.9-.5-.8.3-1.2 1.2-.9 2l1.6 4.2C5.7 18 8.3 20 11.3 20h1.4c3.3 0 6-2.7 6-6v-3c0-.9-.7-1.7-1.6-1.7-.4 0-.7.1-1 .3V6.2c0-1-.7-1.8-1.6-1.8s-1.6.8-1.6 1.8v1.2c-.3-.2-.6-.3-1-.3-.1 0-.2 0-.3 0V3.8C13.6 2.8 12.9 2 12 2z"/></svg>
+  </div>
+  <!-- Nome diviso in due parti per lo stile (prima parte piena, seconda con <span> colorato). Es: "MARIO'S"+"PIZZA" -->
+  <h1>SENZA<span>PENSIERI</span></h1>
+  <div class="tagline">Ordina la tua pizza per l'asporto</div>
+  <div class="contact-row">
+    <span>📱 045 000 0000</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <div>
+    <div class="tabs" id="tabs"></div>
+    <div id="categories"></div>
+  </div>
+
+  <div class="receipt-wrap">
+    <div class="receipt">
+      <div class="receipt-head">
+        <div class="rh-title">SCONTRINO ORDINE</div>
+        <div class="rh-sub" id="date-line"></div>
+      </div>
+      <div id="cart-lines"><div class="empty-cart">Il carrello è vuoto —<br>tocca “+” su una pizza per iniziare</div></div>
+      <div class="receipt-total">
+        <span>TOTALE</span>
+        <span id="cart-total">€ 0,00</span>
+      </div>
+      <div class="receipt-foot">GRAZIE E BUON APPETITO</div>
+    </div>
+
+    <div class="order-form">
+      <label>Nome</label>
+      <input type="text" id="f-name" placeholder="Il tuo nome">
+
+      <label>Telefono</label>
+      <input type="tel" id="f-phone" placeholder="Numero di telefono">
+
+      <label>Ritiro o consegna</label>
+      <div class="radio-row">
+        <div class="radio-opt sel" data-mode="ritiro">Ritiro</div>
+        <div class="radio-opt" data-mode="consegna">Consegna</div>
+      </div>
+
+      <div id="address-field" style="display:none;">
+        <label>Indirizzo di consegna</label>
+        <input type="text" id="f-address" placeholder="Via, numero civico, città">
+
+        <div class="privacy-note" style="padding-top:2px; margin-top:-2px;">
+          Ci riserviamo di confermare l'ordine in caso di consegne fuori dal comune di Verona.
+        </div>
+
+        <label style="margin-top:6px;">Pagamento</label>
+        <div class="pos-toggle" id="pos-toggle">
+          <span class="pos-icon">💳</span>
+          <span>Pagamento con POS alla consegna</span>
+        </div>
+      </div>
+
+      <label>Orario desiderato (ritiro/consegna)</label>
+      <select id="f-time">
+        <option value="">Seleziona un orario…</option>
+      </select>
+      <div class="privacy-note" style="padding-top:0; margin-top:-4px;">
+        L'orario è indicativo: ti confermiamo o proponiamo un orario alternativo via WhatsApp.
+      </div>
+
+      <label>Note (allergie, ecc.)</label>
+      <textarea id="f-notes" rows="2" placeholder="Es. senza cipolla…"></textarea>
+
+      <div class="privacy-note">
+        I tuoi dati (nome, telefono, indirizzo) vengono usati solo per preparare e consegnare il tuo ordine e non vengono condivisi con terzi né conservati oltre lo stretto necessario.
+      </div>
+
+      <div class="consent-row">
+        <input type="checkbox" id="f-marketing">
+        <label for="f-marketing">Acconsento a ricevere promozioni e novità via WhatsApp (facoltativo)</label>
+      </div>
+
+      <button class="send-btn" id="send-btn" disabled>Invia ordine su WhatsApp →</button>
+      <div class="call-note">oppure chiama lo 045 000 0000</div>
+    </div>
+  </div>
+</div>
+
+<footer>Pizzeria Senza Pensieri · TEL. 045 000 0000</footer>
+
+<div style="text-align:center; padding:18px 20px 34px; opacity:0.55;">
+  <a href="https://zerocomplicazioni.it" target="_blank" rel="noopener"
+     style="display:inline-flex; align-items:center; gap:6px; text-decoration:none; color:inherit; font-size:12px;">
+    Realizzato con
+    <svg viewBox="0 0 100 100" width="13" height="13" style="flex-shrink:0">
+      <path d="M 73.641 87.109 A 44 44 0 1 1 93.958 51.919 L 75.975 51.134 A 26 26 0 1 0 63.970 71.928 Z" fill="#F27F6B"/>
+    </svg>
+    ZeroComplicazioni
+  </a>
+</div>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="modal-title"></div>
+        <div class="modal-base" id="modal-base"></div>
+      </div>
+      <button class="modal-close" id="modal-close" aria-label="Chiudi">✕</button>
+    </div>
+
+    <div class="extras-label">Aggiungi ingredienti extra (+€1,00 cad.)</div>
+    <div class="extras-grid" id="extras-grid"></div>
+
+    <div class="modal-qty">
+      <span style="font-size:0.85rem; color:rgba(255,255,255,0.7);">Quantità</span>
+      <div class="modal-qty-ctrl">
+        <button id="modal-qty-minus">−</button>
+        <span class="modal-qty-num" id="modal-qty-num">1</span>
+        <button id="modal-qty-plus">+</button>
+      </div>
+    </div>
+
+    <button class="modal-add-btn" id="modal-add">
+      <span>Aggiungi al carrello</span>
+      <span id="modal-add-price">€ 0,00</span>
+    </button>
+  </div>
+</div>
+
+<script>
+const MENU = {
+  "Tradizionali": {
+    sub: "Base pomodoro, salvo dove indicato",
+    items: [
+      ["Margherita","pomodoro e mozzarella",6.00],
+      ["Marinara","pomodoro, aglio e origano",5.50],
+      ["Prosciutto Funghi","pomodoro, mozzarella, prosciutto e funghi",7.90],
+      ["4 Stagioni","pomodoro, mozzarella, prosciutto, funghi e carciofi",8.20],
+      ["4 Formaggi","pomodoro, mozzarella, fontina, emmental, gorgonzola e grana",7.50],
+      ["Napoletana","pomodoro, mozzarella, acciughe, capperi e origano",7.50],
+      ["Romana","pomodoro, mozzarella, acciughe, olive e origano",8.20],
+      ["Tonno Cipolla","pomodoro, mozzarella, tonno e cipolla",8.50],
+      ["Capricciosa","pomodoro, mozzarella, prosciutto cotto, funghi, carciofi, capperi e olive",7.50],
+      ["Wurstel","pomodoro, mozzarella, würstel",8.50],
+      ["Verde Crudo","pomodoro, mozzarella, gorgonzola e prosciutto crudo",7.50],
+      ["Ricotta Spinaci","pomodoro, mozzarella, ricotta e spinaci",7.50],
+      ["Stracchino Rucola","pomodoro, mozzarella, stracchino e rucola",7.50],
+      ["Salamino Piccante","pomodoro, mozzarella e salamino piccante",10.00],
+      ["Vegetariana","pomodoro, mozzarella, radicchio, peperoni, zucchine, melanzane, spinaci, patate e grana",8.00],
+      ["Calzone","mozzarella, prosciutto cotto, funghi, ricotta, pomodoro",8.00,true],
+    ]
+  },
+  "Le Bianche": {
+    sub: "Senza pomodoro",
+    items: [
+      ["Viziata","mozzarella, pesto di pistacchio, burratina pugliese, mortadella e granella di pistacchio",10.00],
+      ["Rogna","mozzarella di bufala, porcini, salamino piccante e grana",9.00],
+      ["Napoli","mozzarella, friarielli, salsiccia e salamino piccante",8.50],
+      ["Carbonara","mozzarella, pancetta stufata, uovo, pepe e grana",8.50],
+    ]
+  },
+  "Le Speciali": {
+    sub: "Le creazioni della casa",
+    items: [
+      ["Jeko","pomodoro, mozzarella, prosciutto, funghi, salsiccia dolce, gorgonzola e prosciutto crudo",10.40],
+      ["Cicciobello","pomodoro, mozzarella, würstel, prosciutto cotto, salamino, salsiccia dolce e origano",9.50],
+      ["Delicata","pomodoro, mozzarella di bufala vaccina e prosciutto crudo",9.00],
+      ["Romeo","pomodoro, mozzarella, funghi champignon freschi, gorgonzola, salamino e olive",8.80],
+      ["Sublime","pomodoro, mozzarella di bufala vaccina, radicchio, salamino e grana",9.50],
+      ["Audace","pomodoro, mozzarella, cipolla, gorgonzola e aglio",7.50],
+      ["Sfiziosa","pomodoro, mozzarella, patate, brie, pancetta arrotolata e rosmarino",8.50],
+      ["Toga","pomodoro, emmental, fontina, gorgonzola, peperoni, salamino, origano e speck",9.50],
+      ["Tirolese","pomodoro, mozzarella, emmental, funghi e speck",9.50],
+      ["Guglia","pomodoro, mozzarella, prosciutto cotto, zucchine, salamino, grana e origano",9.00],
+      ["Sorpresa","pomodoro, mozzarella, prosciutto cotto, funghi, melanzane, mascarpone, salamino e grana",9.50],
+      ["Raffinata","pomodoro, mozzarella, stracchino, zucchine, pomodorini e rucola",9.00],
+      ["Parmigiana","pomodoro, mozzarella, melanzane e grana",7.50],
+      ["Franco","pomodoro, mozzarella di bufala vaccina, peperoni, salsiccia dolce, salamino piccante e aglio",9.50],
+      ["Montanara","pomodoro, mozzarella, gorgonzola, noci e speck",8.70],
+      ["Canadese","pomodoro, mozzarella, mascarpone, salmone affumicato e prezzemolo",10.00],
+      ["Teo","pomodoro, mozzarella, code di gambero, mascarpone, salmone affumicato e prezzemolo",11.50],
+      ["Zucchine e Gamberi","pomodoro, mozzarella, zucchine e code di gambero",9.50],
+      ["Bufalina","pomodoro, mozzarella di bufala, pomodorini e origano",9.00],
+    ]
+  }
+};
+
+const EXTRAS = [
+  "Mozzarella extra","Pomodorini","Prosciutto cotto","Prosciutto crudo","Salamino piccante",
+  "Würstel","Funghi","Carciofi","Olive","Capperi","Acciughe","Tonno","Cipolla","Peperoni",
+  "Melanzane","Zucchine","Patate","Rucola","Spinaci","Radicchio","Gorgonzola","Fontina",
+  "Emmental","Grana","Ricotta","Stracchino","Burrata","Speck","Salsiccia","Mozzarella di bufala",
+  "Pesto","Uovo","Mascarpone","Salmone affumicato","Gamberi","Noci","Basilico fresco","Aglio"
+];
+const EXTRA_PRICE = 1.00;
+
+const cart = []; // array of line items: {id, name, basePrice, extras:[], qty}
+let mode = "ritiro";
+let modalState = { name:"", desc:"", basePrice:0, extras:new Set(), qty:1 };
+let lineIdCounter = 0;
+
+function fmt(n){ return "€ " + n.toFixed(2).replace(".", ","); }
+
+// build tabs + categories
+const tabsEl = document.getElementById("tabs");
+const catsEl = document.getElementById("categories");
+const catNames = Object.keys(MENU);
+
+catNames.forEach((cat, idx) => {
+  const tab = document.createElement("button");
+  tab.className = "tab" + (idx===0 ? " active" : "");
+  tab.textContent = cat;
+  tab.onclick = () => switchTab(cat);
+  tab.dataset.cat = cat;
+  tabsEl.appendChild(tab);
+
+  const section = document.createElement("div");
+  section.className = "category" + (idx===0 ? " active" : "");
+  section.dataset.cat = cat;
+
+  const title = document.createElement("div");
+  title.className = "cat-title";
+  title.textContent = cat;
+  section.appendChild(title);
+
+  const sub = document.createElement("div");
+  sub.className = "cat-sub";
+  sub.textContent = MENU[cat].sub.toUpperCase();
+  section.appendChild(sub);
+
+  MENU[cat].items.forEach(([name, desc, price, unsure]) => {
+    const row = document.createElement("div");
+    row.className = "item";
+    row.innerHTML = `
+      <div class="item-info">
+        <div class="item-name">${name}</div>
+        <div class="item-desc">${desc}</div>
+        ${unsure ? '<div class="price-note">*prezzo da confermare</div>' : ''}
+      </div>
+      <div class="item-right">
+        <div class="item-price">${fmt(price)}</div>
+        <button class="add-btn" aria-label="Aggiungi ${name}">+</button>
+      </div>
+    `;
+    row.querySelector(".add-btn").onclick = () => openModal(name, desc, price);
+    section.appendChild(row);
+  });
+
+  catsEl.appendChild(section);
+});
+
+function switchTab(cat){
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.cat === cat));
+  document.querySelectorAll(".category").forEach(s => s.classList.toggle("active", s.dataset.cat === cat));
+}
+
+/* ---------- MODALE PERSONALIZZAZIONE ---------- */
+const overlay = document.getElementById("modal-overlay");
+const extrasGrid = document.getElementById("extras-grid");
+
+function openModal(name, desc, basePrice){
+  modalState = { name, desc, basePrice, extras: new Set(), qty: 1 };
+  document.getElementById("modal-title").textContent = name;
+  document.getElementById("modal-base").textContent = desc + " — " + fmt(basePrice);
+  document.getElementById("modal-qty-num").textContent = "1";
+
+  extrasGrid.innerHTML = EXTRAS.map(ex => `
+    <div class="extra-chip" data-ex="${ex}">
+      <span>${ex}</span>
+      <span class="ec-price">+${fmt(EXTRA_PRICE)}</span>
+    </div>
+  `).join("");
+  extrasGrid.querySelectorAll(".extra-chip").forEach(chip => {
+    chip.onclick = () => {
+      const ex = chip.dataset.ex;
+      if(modalState.extras.has(ex)){ modalState.extras.delete(ex); chip.classList.remove("sel"); }
+      else { modalState.extras.add(ex); chip.classList.add("sel"); }
+      updateModalPrice();
+    };
+  });
+
+  updateModalPrice();
+  overlay.classList.add("open");
+}
+
+function closeModal(){ overlay.classList.remove("open"); }
+
+document.getElementById("modal-close").onclick = closeModal;
+overlay.onclick = (e) => { if(e.target === overlay) closeModal(); };
+
+document.getElementById("modal-qty-minus").onclick = () => {
+  if(modalState.qty > 1){ modalState.qty--; document.getElementById("modal-qty-num").textContent = modalState.qty; updateModalPrice(); }
+};
+document.getElementById("modal-qty-plus").onclick = () => {
+  modalState.qty++; document.getElementById("modal-qty-num").textContent = modalState.qty; updateModalPrice();
+};
+
+function unitPrice(){
+  return modalState.basePrice + modalState.extras.size * EXTRA_PRICE;
+}
+function updateModalPrice(){
+  document.getElementById("modal-add-price").textContent = fmt(unitPrice() * modalState.qty);
+}
+
+document.getElementById("modal-add").onclick = () => {
+  cart.push({
+    id: ++lineIdCounter,
+    name: modalState.name,
+    basePrice: modalState.basePrice,
+    extras: Array.from(modalState.extras),
+    qty: modalState.qty
+  });
+  closeModal();
+  renderCart();
+};
+
+/* ---------- CARRELLO ---------- */
+function changeQty(id, delta){
+  const line = cart.find(l => l.id === id);
+  if(!line) return;
+  line.qty += delta;
+  if(line.qty <= 0){
+    const idx = cart.indexOf(line);
+    cart.splice(idx, 1);
+  }
+  renderCart();
+}
+function removeLine(id){
+  const idx = cart.findIndex(l => l.id === id);
+  if(idx > -1) cart.splice(idx, 1);
+  renderCart();
+}
+
+function lineUnitPrice(line){
+  return line.basePrice + line.extras.length * EXTRA_PRICE;
+}
+
+function renderCart(){
+  const linesEl = document.getElementById("cart-lines");
+  if(cart.length === 0){
+    linesEl.innerHTML = '<div class="empty-cart">Il carrello è vuoto —<br>tocca “+” su una pizza per iniziare</div>';
+  } else {
+    linesEl.innerHTML = cart.map(line => {
+      const unit = lineUnitPrice(line);
+      const extrasTxt = line.extras.length ? `+ ${line.extras.join(", ")}` : "";
+      return `
+        <div class="cart-line">
+          <div class="cl-name">
+            ${line.name}
+            ${extrasTxt ? `<div class="cl-extras">${extrasTxt}</div>` : ""}
+          </div>
+          <div class="cl-qty">
+            <button data-id="${line.id}" data-d="-1">−</button>
+            <span>${line.qty}</span>
+            <button data-id="${line.id}" data-d="1">+</button>
+          </div>
+          <div class="cl-price">${fmt(unit * line.qty)}</div>
+        </div>
+      `;
+    }).join("");
+    linesEl.querySelectorAll("button[data-id]").forEach(btn => {
+      btn.onclick = () => changeQty(parseInt(btn.dataset.id), parseInt(btn.dataset.d));
+    });
+  }
+  const total = cart.reduce((sum, l) => sum + lineUnitPrice(l) * l.qty, 0);
+  document.getElementById("cart-total").textContent = fmt(total);
+  document.getElementById("send-btn").disabled = cart.length === 0;
+}
+
+// mode toggle
+let posPayment = false;
+document.querySelectorAll(".radio-opt").forEach(opt => {
+  opt.onclick = () => {
+    document.querySelectorAll(".radio-opt").forEach(o => o.classList.remove("sel"));
+    opt.classList.add("sel");
+    mode = opt.dataset.mode;
+    document.getElementById("address-field").style.display = mode === "consegna" ? "block" : "none";
+    if(mode !== "consegna"){
+      posPayment = false;
+      document.getElementById("pos-toggle").classList.remove("sel");
+    }
+  };
+});
+
+// pos payment toggle
+document.getElementById("pos-toggle").onclick = () => {
+  posPayment = !posPayment;
+  document.getElementById("pos-toggle").classList.toggle("sel", posPayment);
+};
+
+// date line
+document.getElementById("date-line").textContent = new Date().toLocaleDateString("it-IT", {
+  weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
+});
+
+// time slots 18:00 - 23:00, every 15 minutes
+(function populateTimeSlots(){
+  const sel = document.getElementById("f-time");
+  for(let h = 18; h <= 23; h++){
+    for(let m = 0; m < 60; m += 15){
+      if(h === 23 && m > 0) break; // stop at 23:00
+      const hh = String(h).padStart(2, "0");
+      const mm = String(m).padStart(2, "0");
+      const opt = document.createElement("option");
+      opt.value = `${hh}:${mm}`;
+      opt.textContent = `${hh}:${mm}`;
+      sel.appendChild(opt);
+    }
+  }
+})();
+
+// send order via WhatsApp
+document.getElementById("send-btn").onclick = () => {
+  const name = document.getElementById("f-name").value.trim();
+  const phone = document.getElementById("f-phone").value.trim();
+  const address = document.getElementById("f-address").value.trim();
+  const notes = document.getElementById("f-notes").value.trim();
+  const time = document.getElementById("f-time").value;
+  const marketingConsent = document.getElementById("f-marketing").checked;
+
+  if(!name || !phone){
+    alert("Inserisci nome e telefono prima di inviare l'ordine.");
+    return;
+  }
+  if(mode === "consegna" && !address){
+    alert("Inserisci l'indirizzo di consegna.");
+    return;
+  }
+
+  const total = cart.reduce((sum, l) => sum + lineUnitPrice(l) * l.qty, 0);
+
+  let msg = `🍕 *Nuovo ordine Pizzeria Senza Pensieri*\n\n`;
+  cart.forEach(line => {
+    const unit = lineUnitPrice(line);
+    msg += `${line.qty}x ${line.name}`;
+    if(line.extras.length) msg += ` (+ ${line.extras.join(", ")})`;
+    msg += ` — ${fmt(unit * line.qty)}\n`;
+  });
+  msg += `\n*Totale: ${fmt(total)}*\n\n`;
+  msg += `Nome: ${name}\nTelefono: ${phone}\n`;
+  msg += mode === "consegna" ? `Consegna a: ${address}\n` : `Ritiro in negozio\n`;
+  if(mode === "consegna" && posPayment) msg += `⚠️ *PAGAMENTO CON POS ALLA CONSEGNA — portare POS*\n`;
+  if(time) msg += `Orario richiesto: ${time} (da confermare)\n`;
+  if(notes) msg += `Note: ${notes}\n`;
+  msg += `Consenso promo WhatsApp: ${marketingConsent ? "Sì" : "No"}\n`;
+
+  const waNumber = "390000000000"; // formato internazionale senza + o spazi, es: 393331234567
+  const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`;
+  window.open(url, "_blank");
+};
+</script>
+</body>
+</html>
